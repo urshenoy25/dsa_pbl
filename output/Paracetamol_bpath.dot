@@ -1,0 +1,28 @@
+digraph BPathDAG {
+  rankdir=LR;
+  nodesep=0.6;
+  ranksep=0.9;
+  node [fontname="Helvetica"];
+  edge [fontname="Helvetica", fontsize=10];
+
+  mol_0 [label="c1ccccc1\ncost=1.20", shape=ellipse, style=filled, fillcolor=lightgreen];
+  mol_4 [label="CC(=O)OC(=O)C\ncost=1.50", shape=ellipse, style=filled, fillcolor=lightgreen];
+  mol_11 [label="O=[N+]([O-])O\ncost=1.00", shape=ellipse, style=filled, fillcolor=lightgreen];
+  mol_13 [label="[H][H]\ncost=0.80", shape=ellipse, style=filled, fillcolor=lightgreen];
+  mol_25 [label="O=[N+]([O-])c1ccccc1\ncost=3.70", shape=ellipse, style=filled, fillcolor=lightyellow];
+  mol_26 [label="Nc1ccc(O)cc1\ncost=6.90", shape=ellipse, style=filled, fillcolor=lightyellow];
+  mol_44 [label="CC(=O)Nc1ccc(O)cc1\nDAG=9.90\n(Tree=9.90)", shape=ellipse, style=filled, fillcolor=gold];
+
+  rxn_11 [label="R12:Paracetamol_Classic_Ac2O\ncost=1.5\nhazard=4.8", shape=box, style="rounded,filled", fillcolor=lightblue, color=navy];
+  mol_26 -> rxn_11 [color=black, penwidth=1.8];
+  mol_4 -> rxn_11 [color=black, penwidth=1.8];
+  rxn_11 -> mol_44 [color=black, penwidth=1.8];
+  rxn_8 [label="R09:Nitrobenzene_Reductive_Rearrangement\ncost=2.4\nhazard=4.5", shape=box, style="rounded,filled", fillcolor=lightblue, color=navy];
+  mol_25 -> rxn_8 [color=black, penwidth=1.8];
+  mol_13 -> rxn_8 [color=black, penwidth=1.8];
+  rxn_8 -> mol_26 [color=black, penwidth=1.8];
+  rxn_7 [label="R08:Benzene_Nitration\ncost=1.5\nhazard=6.8", shape=box, style="rounded,filled", fillcolor=lightblue, color=navy];
+  mol_0 -> rxn_7 [color=black, penwidth=1.8];
+  mol_11 -> rxn_7 [color=black, penwidth=1.8];
+  rxn_7 -> mol_25 [color=black, penwidth=1.8];
+}

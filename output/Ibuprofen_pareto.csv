@@ -1,0 +1,4 @@
+route_id,economic_cost,green_hazard,last_rxn
+1,18.900000,24.900000,"R26:Pd_Carbonylation_BHC"
+2,20.900000,14.800000,"R26:Pd_Carbonylation_BHC"
+3,18.300000,45.300000,"R24:Nitrile_Hydrolysis_Boots"

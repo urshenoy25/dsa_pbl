@@ -1,0 +1,55 @@
+# test_boundary_cases.csv
+# All 4 mandatory boundary test cases for the DSA PBL demo.
+# See roadmap Section 7 for full scenario descriptions.
+
+# ── T2: Reversible Equilibrium ─────────────────────────────────────────────
+# A ↔ B cycle with A purchasable. B → T.
+# Expected: both solvers terminate without infinite loop.
+TEST,T2,ReversibleEquilibrium
+MOLECULE,A,1,1.0,0.2
+MOLECULE,B,0,0.0,0.0
+MOLECULE,T_cycle,0,0.0,0.0
+REACTION,A->B,A,B,2.0,0.3
+REACTION,B->A,B,A,1.0,0.1
+REACTION,B->T,B,T_cycle,5.0,0.6
+TARGET,T_cycle
+EXPECTED_BPATH_REACHABLE,1
+EXPECTED_BPATH_COST,8.0
+
+# ── T3: Unreachable Target ─────────────────────────────────────────────────
+# T is isolated — no reaction produces it.
+TEST,T3,UnreachableTarget
+MOLECULE,A_unr,1,1.0,0.1
+MOLECULE,B_unr,1,2.0,0.2
+MOLECULE,C_unr,0,0.0,0.0
+MOLECULE,T_unr,0,0.0,0.0
+REACTION,A+B->C,A_unr;B_unr,C_unr,3.0,0.5
+TARGET,T_unr
+EXPECTED_BPATH_REACHABLE,0
+
+# ── T4: Partial AND-Node ───────────────────────────────────────────────────
+# Only reaction requires unavailable molecule U.
+TEST,T4,PartialANDNode
+MOLECULE,A_part,1,1.0,0.2
+MOLECULE,U_part,0,0.0,0.0
+MOLECULE,T_part,0,0.0,0.0
+REACTION,A+U->T,A_part;U_part,T_part,3.0,0.4
+TARGET,T_part
+EXPECTED_DIJKSTRA_VALID,0
+EXPECTED_BPATH_REACHABLE,0
+
+# ── T5: Convergent Route ───────────────────────────────────────────────────
+# Shared intermediate M used by both branches.
+# DAG cost must charge M exactly once (cost=9.0).
+TEST,T5,ConvergentRoute
+MOLECULE,M_conv,1,5.0,1.0
+MOLECULE,P1_conv,0,0.0,0.0
+MOLECULE,P2_conv,0,0.0,0.0
+MOLECULE,T_conv,0,0.0,0.0
+REACTION,M->P1,M_conv,P1_conv,1.0,0.3
+REACTION,M->P2,M_conv,P2_conv,1.0,0.3
+REACTION,P1+P2->T,P1_conv;P2_conv,T_conv,2.0,0.5
+TARGET,T_conv
+EXPECTED_BPATH_REACHABLE,1
+EXPECTED_BPATH_COST,9.0
+EXPECTED_DAG_SIZE,3
