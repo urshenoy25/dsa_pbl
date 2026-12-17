@@ -1,5 +1,0 @@
-route_id,economic_cost,green_hazard,last_rxn
-1,7.300000,17.200000,"R03:Aspirin_AcetylChloride"
-2,6.700000,21.100000,"R03:Aspirin_AcetylChloride"
-3,17.400000,7.400000,"R05:Aspirin_Isopropenyl_Green"
-4,19.200000,6.300000,"R06:Aspirin_Biocatalytic_Lipase"

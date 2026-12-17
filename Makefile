@@ -1,74 +1,60 @@
-# Retrosynthesis Pathway Optimizer — Makefile
+# Retrosynthesis Pathway Optimizer - Makefile (GNU make)
+# Works on Linux, macOS and Windows (MinGW / MSYS2). For Visual Studio use CMake.
 #
-# Targets:
-#   make          → Build main binary (./retrosyn)
-#   make test     → Build and run test suite (./retrosyn_test)
-#   make demo     → Run the full demo (all 5 scenarios + benchmark)
-#   make viz      → Run Python visualization script
-#   make dot      → Render all .dot files to PNG via Graphviz
-#   make clean    → Remove all build artifacts
-#   make asan     → Build with AddressSanitizer (memory leak detection)
-#   make valgrind → Run valgrind memory check on the demo
-#
-# Requirements:
-#   gcc, make, (optional) graphviz, (optional) python3 + matplotlib
+#   make          build ./retrosyn
+#   make run      build and open the interactive menu
+#   make test     build and run the unit tests
+#   make demo     run every scenario, drug query and the benchmark
+#   make viz      draw charts / graphs from output/ (needs Python + matplotlib)
+#   make clean    remove build files
 
-CC      = gcc
-CFLAGS  = -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude -lm
-ASAN    = -fsanitize=address,undefined -g
+CC     = gcc
+CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -O2
+LIBS   = -lm
 
-SRCS    = src/hash_map.c src/min_heap.c src/hypergraph.c \
-          src/dijkstra_flat.c src/bpath_solver.c src/pareto_solver.c \
-          src/csv_loader.c
+ifeq ($(OS),Windows_NT)
+    EXE    = .exe
+    RUN    =
+    RM     = del /Q /F
+    PYTHON = python
+else
+    EXE    =
+    RUN    = ./
+    RM     = rm -f
+    PYTHON = python3
+endif
 
-MAIN    = src/main.c
-TEST    = tests/run_tests.c
+DS_SRC   = src/ds/vector.c src/ds/list.c src/ds/stack.c src/ds/queue.c src/ds/heap.c \
+           src/ds/hashmap.c src/ds/bst.c src/ds/trie.c src/ds/dsu.c
+CORE_SRC = $(DS_SRC) src/util.c src/ui.c src/strbuf.c src/graph.c src/loader.c \
+           src/plan.c src/dijkstra.c src/bpath.c src/pareto.c src/scenarios.c \
+           src/benchmark.c src/smiles.c src/rxntext.c
+HEADERS  = $(wildcard src/*.h src/ds/*.h)
 
-TARGET      = retrosyn
-TEST_TARGET = retrosyn_test
+APP  = retrosyn$(EXE)
+TEST = retrosyn_tests$(EXE)
 
-.PHONY: all test demo viz dot clean asan valgrind help
+.PHONY: all run test demo viz clean
 
-all: $(TARGET)
+all: $(APP)
 
-$(TARGET): $(SRCS) $(MAIN)
-	@echo "[CC] Building $(TARGET)..."
-	$(CC) $(CFLAGS) -o $@ $^
-	@echo "[OK] Built ./$(TARGET)"
+$(APP): $(CORE_SRC) src/main.c $(HEADERS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_SRC) src/main.c $(LIBS)
 
-test: $(SRCS) $(TEST)
-	@echo "[CC] Building test suite..."
-	$(CC) $(CFLAGS) -o $(TEST_TARGET) $(SRCS) $(TEST)
-	@echo "[RUN] Running test suite..."
-	./$(TEST_TARGET)
+$(TEST): $(CORE_SRC) tests/test_main.c $(HEADERS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_SRC) tests/test_main.c $(LIBS)
 
-demo: $(TARGET)
-	@mkdir -p output
-	./$(TARGET) --demo
+test: $(TEST)
+	$(RUN)$(TEST)
+
+run: $(APP)
+	$(RUN)$(APP)
+
+demo: $(APP)
+	$(RUN)$(APP) --demo
 
 viz:
-	python3 viz/plot_results.py
-
-dot:
-	@echo "[DOT] Rendering .dot files in output/ to PNG..."
-	@for f in output/*.dot; do \
-		dot -Tpng "$$f" -o "$${f%.dot}.png" && echo "  [OK] $${f%.dot}.png"; \
-	done
-
-asan: $(SRCS) $(MAIN)
-	@echo "[CC] Building with AddressSanitizer..."
-	$(CC) $(CFLAGS) $(ASAN) -o $(TARGET)_asan $^
-	@echo "[OK] Built ./$(TARGET)_asan — run with: ./$(TARGET)_asan --demo"
-
-valgrind: $(TARGET)
-	valgrind --leak-check=full --show-leak-kinds=all \
-	         --track-origins=yes --error-exitcode=1 \
-	         ./$(TARGET) --demo
+	$(PYTHON) viz/plot_results.py
 
 clean:
-	@rm -f $(TARGET) $(TARGET)_asan $(TEST_TARGET)
-	@rm -f output/*.dot output/*.png output/*.csv
-	@echo "[CLEAN] Build artifacts removed."
-
-help:
-	@echo "Targets: all | test | demo | viz | dot | asan | valgrind | clean"
+	-$(RM) $(APP) $(TEST)

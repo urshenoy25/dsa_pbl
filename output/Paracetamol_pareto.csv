@@ -1,6 +1,0 @@
-route_id,economic_cost,green_hazard,last_rxn
-1,9.900000,36.400000,"R12:Paracetamol_Classic_Ac2O"
-2,11.600000,28.200000,"R12:Paracetamol_Classic_Ac2O"
-3,15.900000,26.500000,"R13:Paracetamol_Green_AceticAcid"
-4,17.600000,18.300000,"R13:Paracetamol_Green_AceticAcid"
-5,19.800000,15.900000,"R18:Beckmann_Rearrangement_Green"

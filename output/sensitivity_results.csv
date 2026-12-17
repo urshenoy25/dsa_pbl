@@ -1,4 +1,0 @@
-target,trials,baseline_dag_cost,min_dag_cost,max_dag_cost,route_stability_pct
-Aspirin,100,6.6000,6.1937,6.9349,78.00
-Paracetamol,100,9.9000,9.3237,10.5052,100.00
-Ibuprofen,100,18.3000,17.5111,19.1321,80.00
